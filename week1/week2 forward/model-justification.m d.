@@ -1,0 +1,15 @@
+## Overview & Target Users
+CampusFix is a web-based campus issue reporting and maintenance tracking platform designed for three core groups within a university community:
+1. *Students & Lecturers (Reporters):* People who encounter broken infrastructure on campus—such as faulty lecture hall projectors, damaged lab PCs, leaking hostel pipes, broken sockets, or dead Wi-Fi access points.
+2. *Estates & ICT Maintenance Technicians (Resolvers):* Staff responsible for inspecting, repairing, and closing reported faults across academic blocks and hostels.
+3. *Maintenance Administrators (Coordinators):* Supervisors who triage incoming reports, assign urgent tasks to the right department, and monitor recurring campus faults.
+
+## The Problem
+Currently, reporting maintenance or technical faults on campus relies on fragmented, manual channels—such as walking to the estates office, filling out paper logbooks, or sending informal messages to class reps and administrators. Because there is no central tracking system:
+* Students and lecturers rarely know which office handles a specific issue (ICT vs. Estates/Plumbing/Electrical).
+* Reports get delayed, duplicated, or forgotten, leaving critical lecture hall equipment broken for weeks.
+* Reporters receive zero feedback on whether their complaint was seen, assigned, or resolved.
+* Maintenance teams lack structured data to prioritize urgent safety hazards or identify buildings with recurring breakdowns.
+
+## How CampusFix Solves It
+CampusFix replaces scattered reporting with a single, structured workflow. Any student or staff member can log an issue in under two minutes with a category, exact building/room location, and urgency level, then track its status in real time from *Open* to *In Progress* to *Resolved*. Administrators and technicians get an organized queue to assign, prioritize, and document fixes efficiently.
