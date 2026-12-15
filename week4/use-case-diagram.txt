@@ -1,0 +1,30 @@
+@startuml
+top to bottom direction
+skinparam backgroundColor #FFFFFF
+skinparam packageStyle rectangle
+
+actor "Student / Staff Reporter" as Reporter
+actor "Maintenance Technician" as Tech
+actor "Facilities Administrator" as Admin
+
+rectangle "CampusFix" {
+  usecase "Submit Maintenance Report" as UC1
+  usecase "Upload Issue Photo" as UC2
+  usecase "Track Report Status" as UC3
+  usecase "Verify Completed Repair" as UC4
+  usecase "Assign Repair Ticket" as UC5
+  usecase "Update Repair Progress" as UC6
+  usecase "Filter Maintenance Requests" as UC7
+}
+
+Reporter -- UC1
+Reporter -- UC2
+Reporter -- UC3
+Reporter -- UC4
+
+Admin -- UC5
+Admin -- UC7
+
+Tech -- UC6
+Tech -- UC7
+@enduml
