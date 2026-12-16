@@ -48,3 +48,40 @@
 | **Search & Filter Service** | Queries and filters maintenance tickets by status, building location, priority, or category | UC3, UC7 | FR-03, FR-07, NFR-04 (Response Time) |
 | **Notification Dispatcher** | Sends email/in-app status alerts when tickets are assigned, rejected, resolved, or verified | UC4, UC5, UC6 | FR-04, FR-05, FR-06, NFR-05 (Reliability) |
 | **Relational Database** | Persists user roles, ticket records, status history, and technician work notes | UC1, UC3, UC4, UC5, UC6, UC7 | FR-01, FR-03, FR-04, FR-05, FR-06, FR-07, NFR-03 (Data Integrity) |
+
+---
+
+## 6. Non-Functional Requirements to Decisions
+
+| NFR ID | Non-Functional Requirement Summary | Supporting Architectural Decision(s) | How It Is Supported |
+| :--- | :--- | :--- | :--- |
+| **NFR-01** | **Usability & Mobile-First Access:** Pages and forms must load cleanly on mobile browsers over low-bandwidth campus connections. | **Layered Modular Monolith** (`Web Client UI`) & **ADR-02** (External Cloud Object Storage) | Serves lightweight HTML/CSS/JSON views without heavy client frameworks and stores compressed image URLs externally so ticket lists load fast. |
+| **NFR-02** | **Security & Role-Based Access Control:** Only authorized users may view, assign, or update tickets according to their campus role. | **ADR-03** (Centralized Gateway Middleware RBAC) & HTTPS transport | `API Gateway & Auth Middleware` validates every session token and enforces role permissions (`Reporter`, `Technician`, `Administrator`) before any business logic runs. |
+| **NFR-03** | **Data Integrity & Auditability:** Ticket states, assignments, and technician work notes must not be lost or left half-updated. | **ADR-01** (Modular Monolith with `Relational Database`) | Single-database ACID transactions ensure ticket creation, status transitions (`UC5`, `UC6`), and reporter verification (`UC4`) commit atomically with full history. |
+| **NFR-04** | **Performance & Attachment Limits:** Ticket searches must return promptly and image uploads must enforce safe file limits (≤ 5 MB). | **ADR-02** (Offloaded Object Storage) & dedicated `Search & Filter Service` / `Media Upload Handler` | `Media Upload Handler` rejects oversized or invalid files before storage, while `Search & Filter Service` uses indexed database columns (`status`, `location`, `priority`) for fast filtering (`UC7`). |
+| **NFR-05** | **Notification Reliability:** Stakeholders should receive timely updates when tickets are assigned, resolved, or disputed. | `Notification Dispatcher` decoupled from core ticket writes (via external SMTP gateway) | `Ticket Management Service` commits the state change first and triggers `Notification Dispatcher` asynchronously so a slow external email server never blocks a user's ticket save. |
+
+---
+
+## 7. Risks and Limits
+
+1. **Single Point of Failure in the Monolith & Database:** Because all backend modules run inside one deployable application connected to a single `Relational Database`, an unhandled runtime crash or database outage makes the entire CampusFix system unavailable until restarted.
+2. **External Service Dependencies (SSO, Object Storage, SMTP):** Relying on third-party/university services for login verification, photo storage, and email alerts means an external outage or expired API key degrades login (`UC1`–`UC7`), photo uploads (`UC2`), or email alerts (`UC4`–`UC6`).
+3. **No Offline Queueing Left Out Due to Semester Constraints:** To stay within a single-semester solo-developer budget, CampusFix does not include local browser offline sync (Service Workers/IndexedDB); if a student loses campus Wi-Fi mid-submission, they must retry once connectivity returns.
+
+---
+
+## 8. If Things Change
+
+### Scenario A: Ten Times as Many Users (Campus-Wide Peak Surge)
+* **What Changes:**
+  * The single-instance monolith behind `API Gateway & Auth Middleware` would be scaled horizontally into multiple stateless web/API instances behind a load balancer, and `Notification Dispatcher` would move onto a background job queue (such as Redis/BullMQ) so burst email alerts do not slow down ticket submissions.
+  * `Search & Filter Service` and `Relational Database` would add read replicas and stricter query caching for frequent status checks (`UC3`, `UC7`).
+* **What Stays the Same & Why:**
+  * `Web Client UI` contracts, RBAC permission rules in `API Gateway & Auth Middleware`, and external `Cloud Object Storage` stay unchanged because image delivery is already offloaded and stateless HTTP/JSON routes work identically across multiple instances.
+
+### Scenario B: Adding SMS / WhatsApp Alerts Alongside Email
+* **What Changes:**
+  * `Notification Dispatcher` is updated to support a multi-channel adapter interface (routing urgent alerts to an external SMS/WhatsApp API alongside the existing `Email / SMTP Gateway`), and `Web Client UI` plus `Relational Database` add a user notification-preference field.
+* **What Stays the Same & Why:**
+  * `Ticket Management Service`, `Media Upload Handler`, `Search & Filter Service`, and `API Gateway & Auth Middleware` stay completely unchanged because `Ticket Management Service` only emits a generic status-change event to `Notification Dispatcher` without caring which external delivery channel sends the message.
