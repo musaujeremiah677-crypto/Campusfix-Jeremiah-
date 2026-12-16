@@ -15,6 +15,26 @@
 
 ---
 
+## 3. The Architecture Diagram
+
+![CampusFix Layered Modular Monolith Architecture](./architecture-diagram.png)
+
+*(Source code available in [`architecture-diagram.md`](./architecture-diagram.md).)*
+
+---
+
+## 4. Pattern Choice
+
+| Field | Content |
+| :--- | :--- |
+| **Pattern** | **Layered Modular Monolith** (3-Tier Presentation, Application/Service, and Data Layers) |
+| **How it appears in my design** | The system is organized into three horizontal layers inside a single deployable backend: a **Presentation Layer** (`Web Client UI`), an **Application & Business Logic Layer** (`API Gateway & Auth Middleware`, `Ticket Management Service`, `Media Upload Handler`, `Search & Filter Service`, `Notification Dispatcher`), and a **Data & Persistence Layer** (`Relational Database`), communicating with external systems via clean adapters. |
+| **Why it fits my requirements and constraints** | A solo developer building CampusFix within one semester on a zero-dollar hosting budget cannot afford the operational overhead of distributed containers or message brokers. Grouping domain logic into distinct internal modules within one layered application satisfies all functional workflows (`UC1`–`UC7`), keeps mobile payloads lightweight, and enforces strict RBAC at the gateway layer. |
+| **Advantages I am relying on** | Fast development and debugging in a single codebase, simple one-step deployment, ACID database transactions across ticket creation and status updates, and clear separation of concerns between UI, business rules, and storage. |
+| **Disadvantages I am accepting** | All internal modules scale together as a single unit rather than independently, and an unhandled crash in one module could affect the whole application process if not caught cleanly. |
+| **One alternative I considered and why I rejected it** | **Microservices Architecture** — rejected because splitting ticket, media, search, and notification modules into separate network services would introduce network latency, distributed transaction complexity, and multi-server hosting costs that violate our solo-developer, single-semester, zero-budget constraints. |
+---
+
 ## 5. Components
 
 *(Sections 3 and 4 — Architecture Diagram and Pattern Choice — will be added in Commit 2.)*
